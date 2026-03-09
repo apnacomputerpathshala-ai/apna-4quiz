@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apna Computer Pathshala - Mega Test</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        :root { --primary: #0d47a1; --accent: #ffc107; --bg: #f0f9ff; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); margin: 0; padding: 0; text-align: center; color: #2c3e50; }
+        
+        .header-section { background: var(--primary); color: white; padding: 40px 10px 30px; border-bottom: 6px solid var(--accent); }
+        .logo-circle { height: 90px; width: 90px; background-image: url('https://cdn-icons-png.flaticon.com/512/3067/3067451.png'); background-size: 70%; background-position: center; background-repeat: no-repeat; border-radius: 50%; margin: 0 auto 15px; border: 4px solid white; background-color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        
+        .container { max-width: 550px; margin: -30px auto 40px; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative; z-index: 10; text-align: left; }
+        
+        input { width: 93%; padding: 15px; border-radius: 12px; border: 2px solid #cbd5e0; font-size: 16px; margin-bottom: 25px; outline: none; }
+        .btn { width: 100%; background: var(--primary); color: white; padding: 16px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 18px; margin-bottom: 12px; transition: 0.3s; }
+        .btn-wa { background: #25D366 !important; }
+        .btn-cert { background: #d4af37 !important; }
+        
+        .option { display: block; padding: 18px; margin: 15px 0; border: 2px solid #edf2f7; border-radius: 15px; cursor: pointer; background: #fff; font-weight: 500; }
+        .option.selected { background: #e0f2fe; border-color: var(--primary); color: var(--primary); font-weight: 700; }
+        
+        .p-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 20px; }
+        .p-btn { width: 40px; height: 40px; border: 1px solid #cbd5e0; background: white; border-radius: 10px; font-weight: 700; }
+        .p-btn.done { background: #48bb78; color: white; border: none; }
+        .p-btn.skipped { background: #f56565; color: white; border: none; }
+        .p-btn.active { border: 3px solid var(--primary); }
+        
+        .copyright-text { margin-top: 35px; font-size: 13px; color: var(--primary); text-align: center; line-height: 1.8; font-weight: 600; }
+        
+        #answer-key { display:none; margin-top:30px; text-align: left; max-height: 400px; overflow-y: auto; background: #f8fafc; padding: 15px; border-radius: 10px; }
+        .ans-item { padding: 15px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; font-size: 14px; }
+        .correct { color: #38a169; font-weight: 700; }
+        .wrong { color: #e53e3e; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="header-section">
+    <div class="logo-circle"></div>
+    <h1>APNA COMPUTER PATHSHALA</h1>
+    <p>File Management Mega Mock Test</p>
+</div>
+
+<div class="container" id="box">
+    <div id="intro" style="text-align: center;">
+        <h2 style="color: var(--primary);">नमस्ते सूरज! 👋</h2>
+        <div style="background: #e0f2fe; padding: 18px; border-radius: 15px; border-left: 6px solid var(--primary); margin-bottom: 25px; text-align: left;">
+            <b>🌟 संदेश:</b><br>
+            "मेहनत का फल मीठा होता है। अच्छे से टेस्ट दें!" <br>
+            — <i>Arjun Sir & Ganesh Sir</i>
+        </div>
+        <div style="background: #fffaf0; padding: 18px; border-radius: 15px; border-left: 6px solid #ed8936; margin-bottom: 25px; text-align: left; font-size: 14px;">
+            <b>📝 निर्देश:</b><br>
+            • समय: <b>15 मिनट</b> | प्रश्न: <b>25</b><br>
+            • <span style="color:#f56565;">लाल डिब्बा:</span> स्किप किया गया<br>
+            • <span style="color:#48bb78;">हरा डिब्बा:</span> हल किया गया
+        </div>
+        <input type="text" id="s-name" placeholder="अपना पूरा नाम लिखें">
+        <button class="btn" onclick="start()">स्टार्ट मेगा टेस्ट</button>
+        <div class="copyright-text">
+            © 2026 Apna Computer Pathshala | Suraj Kumar
+        </div>
+    </div>
+
+    <div id="quiz" style="display:none;">
+        <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:20px;">
+            <span id="q-count">सवाल 1/25</span>
+            <span id="timer" style="color:#e53e3e;">⏱ 15:00</span>
+        </div>
+        <div id="q-text" style="font-size:19px; font-weight:600; margin-bottom:20px;"></div>
+        <div id="options-div"></div>
+        <div style="display: flex; gap: 15px; margin-top: 25px;">
+            <button class="btn" style="background:#edf2f7; color:#4a5568; flex:1;" onclick="prev()">Previous</button>
+            <button class="btn" style="flex:1;" onclick="next()">Save & Next</button>
+        </div>
+        <div style="margin-top:40px; padding:20px; background:#f8fafc; border-radius:15px;">
+            <p style="font-weight:700; margin-bottom:15px; color:#718096; font-size:12px;">QUESTION PALETTE</p>
+            <div class="p-grid" id="palette"></div>
+            <button class="btn" style="background:#e53e3e; margin-top:25px;" onclick="finish()">Final Submit</button>
+        </div>
+    </div>
+
+    <div id="result-box" style="display:none; text-align: center;">
+        <h2 style="color:#48bb78;">टेस्ट सबमिट हो गया! ✅</h2>
+        <div id="score-display" style="font-size:45px; font-weight:800; color:var(--primary); margin:20px 0;"></div>
+        <p id="time-taken-display" style="font-weight:700; color: #4a5568;"></p>
+        
+        <button class="btn btn-cert" onclick="downloadCertificate()">सर्टिफिकेट डाउनलोड करें 🎓</button>
+        <button class="btn btn-wa" onclick="shareWA()">WhatsApp पर स्कोर भेजें 📲</button>
+        <button class="btn" style="background:#48bb78;" onclick="showAnswers()">Check Answer Key</button>
+        <button class="btn" style="background:#4a5568;" onclick="location.reload()">दोबारा टेस्ट दें</button>
+        
+        <div id="answer-key"></div>
+        
+        <div class="copyright-text">
+            © 2026 Apna Computer Pathshala | Suraj Kumar
+        </div>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = { databaseURL: "https://apnapathshala-73-default-rtdb.firebaseio.com" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const questions = [
+        { q: "File का उपयोग किसलिए किया जाता है?", a: ["Desktop सजाने", "Text, Images या Videos को स्टोर करने", "Internet चलाने", "Mouse कंट्रोल"], c: 1 },
+        { q: "किसका उपयोग कई Files को एक साथ व्यवस्थित करने के लिए किया जाता है?", a: ["Toolbar", "Mouse", "Folder", "Icon"], c: 2 },
+        { q: "Windows में File का नाम बदलने का सही तरीका क्या है?", a: ["Double-Click", "Drag करना", "Right-Click > Rename", "Ctrl + R"], c: 2 },
+        { q: "File Delete करने के बाद कहाँ जाती है?", a: ["Control Panel", "Settings", "Recycle Bin", "Taskbar"], c: 2 },
+        { q: "Files को व्यवस्थित करने का सबसे आसान तरीका क्या है?", a: ["नंबर से सेव करना", "सब Desktop पर रखना", "Folders में Group करना", "कभी Delete न करना"], c: 2 },
+        { q: "Zip File का मुख्य उपयोग क्या है?", a: ["Update", "Size कम करना और Files को Group करना", "Virus", "Password"], c: 1 },
+        { q: "Zip File से Content निकालने के लिए क्या चुनते हैं?", a: ["Extract All", "Power", "Move", "Delete"], c: 0 },
+        { q: "कौन सा Local Storage का उदाहरण है?", a: ["Drive", "Dropbox", "Hard Disk Drive", "Onedrive"], c: 2 },
+        { q: "कौन-सी Storage Internet द्वारा एक्सेस की जा सकती है?", a: ["Local", "USB", "Cloud Storage", "Control"], c: 2 },
+        { q: "Local Storage का नुकसान क्या है?", a: ["Internet", "Space", "Device खराब होने पर Data खोना", "Free"], c: 2 },
+        { q: "Folder में क्या संग्रहित करते हैं?", a: ["बिजली", "Files और अन्य Folders", "फोटो", "Hardware"], c: 1 },
+        { q: "File क्या स्टोर कर सकती है?", a: ["Text", "Sound/Video", "दोनों विकल्प", "कोई नहीं"], c: 2 },
+        { q: "Folder से डेटा को _____ करना आसान है।", a: ["डिलीट", "प्रबंधित और बैकअप", "हैक", "प्रिंट"], c: 1 },
+        { q: "File बनाने का क्रम क्या है?", a: ["App > Type > Save As", "Shut Down", "Clean", "Reboot"], c: 0 },
+        { q: "Recycle Bin कैसी स्टोरेज है?", a: ["स्थाई", "अस्थायी (Temporary)", "बादल", "विदेशी"], c: 1 },
+        { q: "नया Folder बनाने का स्टेप?", a: ["Right-Click > New > Folder", "Ctrl+C", "Start", "Alt+F4"], c: 0 },
+        { q: "Folder के अंदर Folder?", a: ["Main", "Subfolder", "Mini", "Extra"], c: 1 },
+        { q: "Cloud Storage के लिए अनिवार्य?", a: ["RAM", "Internet", "प्रिंटर", "स्क्रीन"], c: 1 },
+        { q: "Zip File बनाने के लिए?", a: ["Send To > Compressed Folder", "Extract", "Rename", "Print"], c: 0 },
+        { q: "Zip Files ईमेल में?", a: ["सजाने", "एक साथ भेजने", "पैसे", "खेलने"], c: 1 },
+        { q: "Cloud Storage सर्विस?", a: ["Monitor", "Scanner", "Google Drive", "Keyboard"], c: 2 },
+        { q: "फाइल का नाम कैसा हो?", a: ["New1", "स्पष्ट और अर्थपूर्ण", "बिना नाम", "नंबर"], c: 1 },
+        { q: "Cloud Storage का लाभ?", a: ["Internet", "स्वचालित बैकअप", "महंगा", "धीमा"], c: 1 },
+        { q: "USB Drive स्टोरेज?", a: ["Cloud", "Local", "Software", "Input"], c: 1 },
+        { q: "Cloud सुरक्षित बैकअप है?", a: ["हाँ", "नहीं", "कभी-कभी", "पता नहीं"], c: 0 }
+    ];
+
+    let curr = 0, sName = "", answers = new Array(questions.length).fill(null), visited = new Array(questions.length).fill(false);
+    let timeLeft = 900, startTime = null, finalScore = 0, timerInterval = null;
+
+    function start() {
+        sName = document.getElementById('s-name').value;
+        if(!sName) return alert("कृपया नाम लिखें!");
+        startTime = Date.now();
+        document.getElementById('intro').style.display = 'none';
+        document.getElementById('quiz').style.display = 'block';
+        showQ();
+        timerInterval = setInterval(() => {
+            if(timeLeft <= 0) { clearInterval(timerInterval); finish(true); return; }
+            timeLeft--;
+            let m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer').innerText = `⏱ ${m}:${s<10?'0':''}${s}`;
+        }, 1000);
+    }
+
+    function showQ() {
+        visited[curr] = true;
+        const q = questions[curr];
+        const prefixes = ['A', 'B', 'C', 'D'];
+        document.getElementById('q-text').innerText = `${curr+1}. ${q.q}`;
+        document.getElementById('q-count').innerText = `सवाल ${curr+1}/${questions.length}`;
+        const div = document.getElementById('options-div');
+        div.innerHTML = '';
+        q.a.forEach((o, i) => {
+            const optDiv = document.createElement('div');
+            optDiv.className = `option ${answers[curr] === i ? 'selected' : ''}`;
+            optDiv.innerHTML = `<span style="font-weight:bold; color:#0d47a1;">${prefixes[i]}.</span> ${o}`;
+            optDiv.onclick = () => { answers[curr] = i; showQ(); };
+            div.appendChild(optDiv);
+        });
+        updatePalette();
+    }
+
+    function next() { if(curr < questions.length - 1) { curr++; showQ(); } }
+    function prev() { if(curr > 0) { curr--; showQ(); } }
+
+    function updatePalette() {
+        const p = document.getElementById('palette');
+        p.innerHTML = "";
+        questions.forEach((_, i) => {
+            let statusClass = "";
+            if(answers[i] !== null) statusClass = "done";
+            else if(visited[i]) statusClass = "skipped";
+            p.innerHTML += `<button class="p-btn ${statusClass} ${i===curr?'active':''}" onclick="curr=${i};showQ()">${i+1}</button>`;
+        });
+    }
+
+    function finish(auto = false) {
+        if(!auto && !confirm("क्या आप फाइनल सबमिट करना चाहते हैं?")) return;
+        clearInterval(timerInterval);
+        finalScore = 0;
+        answers.forEach((ans, i) => { if(ans === questions[i].c) finalScore++; });
+        const durationMs = Date.now() - startTime;
+        const mins = Math.floor(durationMs / 60000), secs = Math.floor((durationMs % 60000) / 1000);
+        db.ref(`quizzes/${new Date().toISOString().split('T')[0]}/${sName}`).set({ name: sName, score: finalScore, time: `${mins}m ${secs}s` });
+        document.getElementById('quiz').style.display = 'none';
+        document.getElementById('result-box').style.display = 'block';
+        document.getElementById('score-display').innerText = `${finalScore} / ${questions.length}`;
+        document.getElementById('time-taken-display').innerText = `समय लगा: ${mins} मि ${secs} से`;
+    }
+
+    function shareWA() {
+        const msg = `नमस्ते सूरज सर, मैं ${sName} हूँ। मेरा 'Apna Computer Pathshala' मेगा टेस्ट स्कोर ${finalScore}/25 रहा।`;
+        window.open(`https://wa.me/917320984915?text=${encodeURIComponent(msg)}`);
+    }
+
+    function downloadCertificate() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape' });
+        doc.setFillColor(224, 242, 254); doc.rect(0, 0, 297, 210, 'F');
+        doc.setDrawColor(218, 165, 32); doc.setLineWidth(5); doc.rect(5, 5, 287, 200);
+        doc.setDrawColor(13, 71, 161); doc.setLineWidth(1); doc.rect(10, 10, 277, 190);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(38); doc.setTextColor(13, 71, 161);
+        doc.text("APNA COMPUTER PATHSHALA", 148, 45, { align: "center" });
+        doc.setFontSize(20); doc.setTextColor(100);
+        doc.text("COMPLETION CERTIFICATE", 148, 60, { align: "center" });
+        doc.setFontSize(22); doc.setTextColor(0);
+        doc.text("This certifies that", 148, 90, { align: "center" });
+        doc.setFontSize(34); doc.setTextColor(211, 47, 47);
+        doc.text(sName.toUpperCase(), 148, 115, { align: "center" });
+        doc.setFontSize(18); doc.setTextColor(44, 62, 80);
+        doc.text(`Cleared the 'File Management' Mega Test with ${finalScore}/25`, 148, 140, { align: "center" });
+        doc.setFontSize(13); doc.setTextColor(13, 71, 161);
+        doc.text("© 2026 Apna Computer Pathshala | Suraj Kumar", 148, 178, { align: "center" });
+        doc.setFontSize(14); doc.setTextColor(0);
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, 40, 192);
+        doc.text("Authorized by: Suraj Kumar", 220, 192);
+        doc.save(`${sName}_Certificate.pdf`);
+    }
+
+    function showAnswers() {
+        const keyBox = document.getElementById('answer-key');
+        const prefixes = ['A', 'B', 'C', 'D'];
+        keyBox.innerHTML = "<h3 style='color:#0d47a1; border-bottom:2px solid #0d47a1; padding-bottom:10px; margin-top:20px;'>Correct Answer Key:</h3>";
+        questions.forEach((q, i) => {
+            const isCorrect = answers[i] === q.c;
+            // यहाँ अब छात्र का चुना हुआ उत्तर और सही उत्तर दोनों टेक्स्ट के साथ दिखेंगे
+            const userAnsText = answers[i] !== null ? `${prefixes[answers[i]]}. ${q.a[answers[i]]}` : 'स्किप किया';
+            const correctAnsText = `${prefixes[q.c]}. ${q.a[q.c]}`;
+            
+            keyBox.innerHTML += `<div class="ans-item"><b>Q${i+1}: ${q.q}</b><br>आपका जवाब: <span class="${isCorrect?'correct':'wrong'}">${userAnsText}</span> | सही जवाब: <span class="correct">${correctAnsText}</span></div>`;
+        });
+        keyBox.style.display = 'block';
+    }
+</script>
+</body>
+</html>
